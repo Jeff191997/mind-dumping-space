@@ -1,0 +1,22 @@
+# Dependencies
+node_modules/
+
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+
+# Build and test output
+dist/
+coverage/
+.vite/
+
+# Local logs and system files
+*.log
+.DS_Store
+
+# Local-only files
+Legacy/
+LEGACY_SPEC.md
+AGENTS.md
+LEARN.md
