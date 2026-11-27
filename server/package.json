@@ -7,7 +7,8 @@
   },
   "scripts": {
     "dev": "node --watch src/index.js",
-    "test:models": "node scripts/modelSmokeTest.js"
+    "test:models": "node scripts/modelSmokeTest.js",
+    "seed:demo": "node scripts/seedDemo.js"
   },
   "dependencies": {
     "cors": "^2.8.5",

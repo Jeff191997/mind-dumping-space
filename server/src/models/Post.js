@@ -1,6 +1,6 @@
 import { Schema, model } from 'mongoose';
 
-const categories = ['Useful', 'Ideas', 'Vent', 'Life'];
+export const postCategories = ['Useful', 'Ideas', 'Vent', 'Life'];
 const youtubeHosts = ['youtube.com', 'www.youtube.com', 'm.youtube.com'];
 const youtubeEmbedHosts = ['youtube-nocookie.com', 'www.youtube-nocookie.com'];
 const videoIdPattern = /^[A-Za-z0-9_-]{11}$/;
@@ -27,10 +27,11 @@ function isYouTubeVideo(value) {
 }
 
 const postSchema = new Schema({
+  demoKey: { type: String, unique: true, sparse: true, select: false },
   title: { type: String, required: true, trim: true },
   slug: { type: String, required: true, trim: true, unique: true, immutable: true },
   content: { type: String, required: true },
-  category: { type: String, required: true, enum: categories },
+  category: { type: String, required: true, enum: postCategories },
   tags: {
     type: [{ type: String, required: true, trim: true, lowercase: true, maxLength: 30 }],
     castNonArrays: false,

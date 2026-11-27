@@ -32,14 +32,14 @@ MongoDB with Mongoose.
 
 Public post and comment reads are limited to published posts. An absent or unpublished post returns `404` on public detail and comment routes. Invalid input returns `400`, missing or invalid admin credentials return `401`, and exceeded rate limits return `429`.
 
-Both post lists return summaries limited to `title`, `slug`, `category`, `tags`, `coverImageUrl`, `status`, and `createdAt`. Admin summaries also include `id`.
+Post summaries include `id`, `title`, `slug`, `category`, `tags`, `coverImageUrl`, and `createdAt`. Admin summaries also include `status`.
 
 | Method and route | Access | Purpose | Expected status codes |
 | --- | --- | --- | --- |
 | `GET /api/posts` | Public | List up to 30 published posts, newest first, with optional `category` and `tag` filters | `200`, `400` |
-| `GET /api/tags?category=…` | Public | List tags used by published posts in the specified category | `200`, `400` |
-| `GET /api/posts/:slug` | Public | Read a published post | `200`, `404` |
-| `GET /api/posts/:slug/comments` | Public | List comments on a published post, each with its `id` | `200`, `404` |
+| `GET /api/tags?category=…` | Public | List distinct tags used by published posts in the required category | `200`, `400` |
+| `GET /api/posts/:slug` | Public | Read a published post with content and video URL, with author and admin data omitted | `200`, `400`, `404` |
+| `GET /api/posts/:slug/comments` | Public | List comments on a published post oldest first, each with its `id`, `name`, `message`, and `createdAt` | `200`, `400`, `404` |
 | `POST /api/posts/:slug/comments` | Public | Add an anonymous comment to a published post | `201`, `400`, `404`, `429` |
 | `POST /api/admin/login` | Public | Verify credentials and set the admin cookie | `200`, `400`, `401`, `429` |
 | `GET /api/admin/me` | Admin only | Check the current admin session | `200`, `401` |

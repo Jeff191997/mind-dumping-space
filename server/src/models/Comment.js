@@ -1,6 +1,7 @@
 import { Schema, model } from 'mongoose';
 
 const commentSchema = new Schema({
+  demoKey: { type: String, unique: true, sparse: true, select: false },
   post: {
     type: Schema.Types.ObjectId,
     ref: 'Post',

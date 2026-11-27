@@ -1,6 +1,7 @@
 import { Schema, model } from 'mongoose';
 
 const adminSchema = new Schema({
+  demoKey: { type: String, unique: true, sparse: true, select: false },
   username: {
     type: String,
     required: true,
