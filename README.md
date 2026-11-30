@@ -22,9 +22,9 @@ npm ci
 npm run dev
 ```
 
-Open [http://localhost:5173](http://localhost:5173) and look for **API status `ok`**.
-React requests `/api/health` from Vite, which forwards it to Express at `127.0.0.1:3001`.
-To check the same response through the proxy, run `curl http://localhost:5173/api/health` and expect `{"status":"ok"}`.
+Open [http://localhost:5173](http://localhost:5173) to browse posts.
+Vite forwards the client’s `/api` requests to Express at `127.0.0.1:3001`.
+To check the proxy, run `curl http://localhost:5173/api/health` and expect `{"status":"ok"}`.
 
 Keep `PORT=3001` for the default proxy. If you change it, update the target in `client/vite.config.js` and restart the dev servers.
 
@@ -44,3 +44,12 @@ curl 'http://127.0.0.1:3001/api/posts/demo-one-minute-reset/comments'
 ```
 
 The commands return one matching summary, the distinct Useful tags, the full published post, and its comments in oldest-first order. Try `/api/posts/demo-sunday-draft` for a JSON `404`, or `/api/tags` for a JSON `400`.
+
+## Public pages
+
+With demo data loaded and both dev servers running:
+
+- Home `/` lists published posts newest first and links to all four sections.
+- Section `/category/useful` lets you select **reset**, reload to confirm the filter persists, and clear it by selecting **reset** again or choosing **All**.
+- Post `/posts/demo-animation-notes` has an embedded video. Post `/posts/demo-one-minute-reset` has existing comments.
+- Try `/category/unknown` and `/posts/demo-sunday-draft` to check the two not-found pages.

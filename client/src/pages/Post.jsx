@@ -1,0 +1,101 @@
+import { useParams } from 'react-router';
+import Markdown from 'react-markdown';
+import { useApi } from '../api.js';
+import { Notice, PageTitle, PostMeta } from '../components/PostCard.jsx';
+import { formatDate } from '../site.js';
+
+function getYouTubeId(value) {
+  if (!value) return null;
+
+  let url;
+  try {
+    url = new URL(value);
+  } catch {
+    return null;
+  }
+  if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password || url.port) {
+    return null;
+  }
+
+  let id;
+  if (url.hostname === 'youtu.be') {
+    id = url.pathname.slice(1);
+  } else if (['youtube.com', 'www.youtube.com', 'm.youtube.com'].includes(url.hostname)) {
+    id = url.pathname === '/watch'
+      ? url.searchParams.get('v')
+      : /^\/(?:embed|shorts|live)\/([^/]+)$/.exec(url.pathname)?.[1];
+  } else if (['youtube-nocookie.com', 'www.youtube-nocookie.com'].includes(url.hostname)) {
+    id = /^\/embed\/([^/]+)$/.exec(url.pathname)?.[1];
+  }
+
+  return id?.length === 11 && /^[A-Za-z0-9_-]{11}$/.test(id) ? id : null;
+}
+
+function PostComments({ postPath }) {
+  const comments = useApi(`${postPath}/comments`);
+
+  return (
+    <section aria-labelledby="comments-title" className="mt-12 border-t border-stone-300 pt-7">
+      <h2 id="comments-title" className="font-serif text-3xl font-semibold">Comments</h2>
+      {comments.loading && <Notice role="status">Loading comments…</Notice>}
+      {comments.error && <Notice role="alert">Could not load comments. Try refreshing the page.</Notice>}
+      {comments.data?.length === 0 && <Notice>No comments yet.</Notice>}
+      {comments.data?.length > 0 && (
+        <ul className="mt-4 divide-y divide-stone-200">
+          {comments.data.map(({ id, name, message, createdAt }) => (
+            <li key={id} className="py-4">
+              <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                <p className="font-semibold wrap-anywhere">{name || 'Anonymous'}</p>
+                <time dateTime={createdAt} className="text-sm text-stone-600">{formatDate(createdAt)}</time>
+              </div>
+              <p className="mt-1 leading-relaxed wrap-anywhere whitespace-pre-wrap text-stone-700">{message}</p>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
+
+export default function Post() {
+  const { slug } = useParams();
+  const path = `/posts/${encodeURIComponent(slug)}`;
+  const { loading, error, data: post } = useApi(path);
+
+  if (loading) return <Notice role="status">Loading post…</Notice>;
+  if (error?.status === 404 || (!error && !post)) return <PageTitle>Post not found</PageTitle>;
+  if (error) return <Notice role="alert">Could not load this post. Try refreshing the page.</Notice>;
+
+  const videoId = getYouTubeId(post.videoUrl);
+
+  return (
+    <div className="mx-auto max-w-3xl">
+      <article>
+        <header className="mb-7 space-y-3">
+          <PageTitle>{post.title}</PageTitle>
+          <PostMeta post={post} />
+        </header>
+        {post.coverImageUrl && (
+          <img src={post.coverImageUrl} alt="" className="mb-7 max-h-96 w-full rounded-xl object-cover" />
+        )}
+        {post.content?.trim() ? (
+          <div className="prose prose-stone wrap-anywhere">
+            <Markdown skipHtml>{post.content}</Markdown>
+          </div>
+        ) : <Notice>This post has no text content.</Notice>}
+        {videoId && (
+          <iframe
+            src={`https://www.youtube-nocookie.com/embed/${videoId}`}
+            title={`YouTube video for ${post.title}`}
+            className="mt-7 aspect-video w-full rounded-xl bg-stone-950"
+            loading="lazy"
+            referrerPolicy="strict-origin-when-cross-origin"
+            allow="encrypted-media; picture-in-picture; fullscreen"
+            allowFullScreen
+          />
+        )}
+      </article>
+      <PostComments postPath={path} />
+    </div>
+  );
+}

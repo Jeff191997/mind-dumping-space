@@ -20,13 +20,22 @@ export async function listPosts(request, response) {
   const { category, tag } = query;
 
   if (Object.keys(query).some((key) => key !== 'category' && key !== 'tag')) {
-    return response.status(400).json({ error: 'Only category and tag filters are allowed.' });
+    return response
+      .status(400)
+      .json({ error: 'Only category and tag filters are allowed.' });
   }
   if (category !== undefined && !postCategories.includes(category)) {
-    return response.status(400).json({ error: 'Category must be Useful, Ideas, Vent, or Life.' });
+    return response
+      .status(400)
+      .json({ error: 'Category must be Useful, Ideas, Vent, or Life.' });
   }
-  if (tag !== undefined && (typeof tag !== 'string' || tag.length > 30 || !tag.trim())) {
-    return response.status(400).json({ error: 'Tag must be a string of 1 to 30 characters.' });
+  if (
+    tag !== undefined &&
+    (typeof tag !== 'string' || tag.length > 30 || !tag.trim())
+  ) {
+    return response
+      .status(400)
+      .json({ error: 'Tag must be a string of 1 to 30 characters.' });
   }
 
   const filter = { status: 'published' };
@@ -43,8 +52,15 @@ export async function listPosts(request, response) {
 
 export async function listTags(request, response) {
   const { category } = request.query;
-  if (Object.keys(request.query).length !== 1 || !postCategories.includes(category)) {
-    return response.status(400).json({ error: 'A single category of Useful, Ideas, Vent, or Life is required.' });
+  if (
+    Object.keys(request.query).length !== 1 ||
+    !postCategories.includes(category)
+  ) {
+    return response
+      .status(400)
+      .json({
+        error: 'A single category of Useful, Ideas, Vent, or Life is required.',
+      });
   }
 
   const tags = await Post.distinct('tags', { category, status: 'published' });
@@ -52,7 +68,10 @@ export async function listTags(request, response) {
 }
 
 export async function getPost(request, response) {
-  const post = await Post.findOne({ slug: request.params.slug, status: 'published' })
+  const post = await Post.findOne({
+    slug: request.params.slug,
+    status: 'published',
+  })
     .select(`${summaryFields} content videoUrl`)
     .lean();
   if (!post) {
@@ -67,7 +86,10 @@ export async function getPost(request, response) {
 }
 
 export async function listComments(request, response) {
-  const post = await Post.findOne({ slug: request.params.slug, status: 'published' })
+  const post = await Post.findOne({
+    slug: request.params.slug,
+    status: 'published',
+  })
     .select('_id')
     .lean();
   if (!post) {
@@ -78,10 +100,12 @@ export async function listComments(request, response) {
     .select('name message createdAt')
     .sort({ createdAt: 1, _id: 1 })
     .lean();
-  return response.json(comments.map(({ _id, name, message, createdAt }) => ({
-    id: _id.toString(),
-    name: name ?? null,
-    message,
-    createdAt,
-  })));
+  return response.json(
+    comments.map(({ _id, name, message, createdAt }) => ({
+      id: _id.toString(),
+      name: name ?? null,
+      message,
+      createdAt,
+    })),
+  );
 }
