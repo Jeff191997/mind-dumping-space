@@ -1,6 +1,8 @@
+import { useState } from 'react';
 import { useParams } from 'react-router';
 import Markdown from 'react-markdown';
 import { useApi } from '../api.js';
+import CommentForm from '../components/CommentForm.jsx';
 import { Notice, PageTitle, PostMeta } from '../components/PostCard.jsx';
 import { formatDate } from '../site.js';
 
@@ -32,20 +34,26 @@ function getYouTubeId(value) {
 }
 
 function PostComments({ postPath }) {
-  const comments = useApi(`${postPath}/comments`);
+  const path = `${postPath}/comments`;
+  const comments = useApi(path);
+  const [posted, setPosted] = useState([]);
+  const existing = comments.data ?? [];
+  const existingIds = new Set(existing.map((comment) => comment.id));
+  const visibleComments = [...existing, ...posted.filter((comment) => !existingIds.has(comment.id))];
 
   return (
     <section aria-labelledby="comments-title" className="mt-12 border-t border-stone-300 pt-7">
       <h2 id="comments-title" className="font-serif text-3xl font-semibold">Comments</h2>
+      <CommentForm path={path} onPosted={(comment) => setPosted((previous) => [...previous, comment])} />
       {comments.loading && <Notice role="status">Loading comments…</Notice>}
       {comments.error && <Notice role="alert">Could not load comments. Try refreshing the page.</Notice>}
-      {comments.data?.length === 0 && <Notice>No comments yet.</Notice>}
-      {comments.data?.length > 0 && (
+      {comments.data && visibleComments.length === 0 && <Notice>No comments yet.</Notice>}
+      {visibleComments.length > 0 && (
         <ul className="mt-4 divide-y divide-stone-200">
-          {comments.data.map(({ id, name, message, createdAt }) => (
+          {visibleComments.map(({ id, name, message, createdAt }) => (
             <li key={id} className="py-4">
               <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                <p className="font-semibold wrap-anywhere">{name || 'Anonymous'}</p>
+                <p className="font-semibold wrap-anywhere whitespace-pre-wrap">{name || 'Anonymous'}</p>
                 <time dateTime={createdAt} className="text-sm text-stone-600">{formatDate(createdAt)}</time>
               </div>
               <p className="mt-1 leading-relaxed wrap-anywhere whitespace-pre-wrap text-stone-700">{message}</p>
@@ -95,7 +103,7 @@ export default function Post() {
           />
         )}
       </article>
-      <PostComments postPath={path} />
+      <PostComments key={path} postPath={path} />
     </div>
   );
 }

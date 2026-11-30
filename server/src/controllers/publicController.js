@@ -1,3 +1,4 @@
+import { randomInt } from 'node:crypto';
 import { Comment } from '../models/Comment.js';
 import { Post, postCategories } from '../models/Post.js';
 
@@ -85,13 +86,16 @@ export async function getPost(request, response) {
   });
 }
 
+async function findPublishedPostId(slug) {
+  return Post.findOne({ slug, status: 'published' }).select('_id').lean();
+}
+
+function commentResponse({ _id, name, message, createdAt }) {
+  return { id: _id.toString(), name: name ?? null, message, createdAt };
+}
+
 export async function listComments(request, response) {
-  const post = await Post.findOne({
-    slug: request.params.slug,
-    status: 'published',
-  })
-    .select('_id')
-    .lean();
+  const post = await findPublishedPostId(request.params.slug);
   if (!post) {
     return response.status(404).json({ error: 'Post not found.' });
   }
@@ -100,12 +104,44 @@ export async function listComments(request, response) {
     .select('name message createdAt')
     .sort({ createdAt: 1, _id: 1 })
     .lean();
-  return response.json(
-    comments.map(({ _id, name, message, createdAt }) => ({
-      id: _id.toString(),
-      name: name ?? null,
-      message,
-      createdAt,
-    })),
-  );
+  return response.json(comments.map(commentResponse));
+}
+
+const nameAdjectives = ['Bright', 'Curious', 'Gentle', 'Quiet'];
+const nameAnimals = ['Fox', 'Otter', 'Owl', 'Rabbit'];
+
+export async function createComment(request, response) {
+  const invalidBody = { error: 'Invalid comment.' };
+  const body = request.body;
+  if (!body || typeof body !== 'object' || Array.isArray(body)) {
+    return response.status(400).json(invalidBody);
+  }
+
+  const { name = '', message, website = '' } = body;
+  if (typeof name !== 'string' || typeof message !== 'string' || website !== '') {
+    return response.status(400).json(invalidBody);
+  }
+
+  const trimmedName = name.trim();
+  const trimmedMessage = message.trim();
+  if (
+    trimmedName.length > 50 ||
+    ['admin', 'owner'].includes(trimmedName.toLowerCase()) ||
+    trimmedMessage.length === 0 ||
+    trimmedMessage.length > 1000
+  ) {
+    return response.status(400).json(invalidBody);
+  }
+
+  const post = await findPublishedPostId(request.params.slug);
+  if (!post) {
+    return response.status(404).json({ error: 'Post not found.' });
+  }
+
+  const comment = await Comment.create({
+    post: post._id,
+    name: trimmedName || `Anonymous ${nameAdjectives[randomInt(nameAdjectives.length)]} ${nameAnimals[randomInt(nameAnimals.length)]}`,
+    message: trimmedMessage,
+  });
+  return response.status(201).json(commentResponse(comment));
 }

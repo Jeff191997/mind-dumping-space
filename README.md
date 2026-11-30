@@ -53,3 +53,17 @@ With demo data loaded and both dev servers running:
 - Section `/category/useful` lets you select **reset**, reload to confirm the filter persists, and clear it by selecting **reset** again or choosing **All**.
 - Post `/posts/demo-animation-notes` has an embedded video. Post `/posts/demo-one-minute-reset` has existing comments.
 - Try `/category/unknown` and `/posts/demo-sunday-draft` to check the two not-found pages.
+
+## Anonymous comments
+
+With both dev servers running and demo data loaded, open [the demo post](http://localhost:5173/posts/demo-one-minute-reset). Submit a multiline comment with the name blank to see a generated name. The comment appears in the list immediately, and refreshing confirms it was saved. Try a reserved name such as `admin` to check the validation message.
+
+To test the API directly, run this request six times within ten minutes from a fresh local server. The first five return `201` and the sixth returns JSON `429`. Each successful request creates a comment in your development database.
+
+```sh
+curl -i 'http://127.0.0.1:3001/api/posts/demo-one-minute-reset/comments' \
+  -H 'Content-Type: application/json' \
+  --data '{"message":"Local comment test","website":""}'
+```
+
+The limiter counts every POST attempt before parsing or validation and stores counts in memory per server process. Express currently uses the direct connection IP. Behind a reverse proxy, configure [Express trust proxy](https://expressjs.com/en/guide/behind-proxies/) to match the known proxy addresses or hops. Ensure the trusted edge replaces incoming forwarding headers before using the forwarded IP for limits.

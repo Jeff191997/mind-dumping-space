@@ -22,7 +22,10 @@ app.use('/api', (_request, response) => {
 
 app.use((error, _request, response, next) => {
   if (response.headersSent) return next(error);
-  if (error instanceof URIError) {
+  if (error.type === 'entity.too.large') {
+    return response.status(413).json({ error: 'Request body is too large.' });
+  }
+  if (error instanceof URIError || error.status === 400 || error.status === 415) {
     return response.status(400).json({ error: 'Invalid request.' });
   }
 
