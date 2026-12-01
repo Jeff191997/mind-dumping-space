@@ -1,5 +1,6 @@
 import { Link, NavLink, Route, Routes } from 'react-router';
 import { PageTitle } from './components/PostCard.jsx';
+import Admin from './pages/Admin.jsx';
 import Home from './pages/Home.jsx';
 import Post from './pages/Post.jsx';
 import Section from './pages/Section.jsx';
@@ -32,6 +33,7 @@ export default function App() {
           <Route path="/" element={<Home />} />
           <Route path="/category/:category" element={<Section />} />
           <Route path="/posts/:slug" element={<Post />} />
+          <Route path="/admin" element={<Admin />} />
           <Route path="*" element={<PageTitle>Page not found</PageTitle>} />
         </Routes>
       </main>

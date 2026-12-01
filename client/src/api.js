@@ -5,6 +5,7 @@ async function requestJson(path, options) {
   if (!response.ok) {
     throw Object.assign(new Error('API request failed.'), { status: response.status });
   }
+  if (response.status === 204) return;
   return response.json();
 }
 
@@ -14,6 +15,18 @@ export function submitComment(path, comment) {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(comment),
   });
+}
+
+export function loginAdmin(credentials) {
+  return requestJson('/admin/login', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(credentials),
+  });
+}
+
+export function logoutAdmin() {
+  return requestJson('/admin/logout', { method: 'POST' });
 }
 
 export function useApi(path) {

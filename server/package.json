@@ -8,14 +8,18 @@
   "scripts": {
     "dev": "node --watch src/index.js",
     "test:models": "node scripts/modelSmokeTest.js",
-    "seed:demo": "node scripts/seedDemo.js"
+    "seed:demo": "node scripts/seedDemo.js",
+    "seed:admins": "node scripts/seedAdmins.js"
   },
   "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "cookie-parser": "^1.4.7",
     "cors": "^2.8.5",
     "dotenv": "^17.0.0",
     "express": "^5.0.0",
     "express-rate-limit": "^8.7.5",
     "helmet": "^8.0.0",
+    "jsonwebtoken": "^9.0.3",
     "mongodb": "^7.9.1",
     "mongoose": "^9.0.0"
   },

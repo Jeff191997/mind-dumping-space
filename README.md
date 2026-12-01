@@ -4,7 +4,7 @@ Use Node.js 22.12 or newer and npm. Run these commands from the repository root 
 
 **Server**
 
-Start MongoDB and set `MONGODB_URI` in `server/.env` before running the server.
+Start MongoDB and set `MONGODB_URI` and a `JWT_SECRET` of at least 32 characters in `server/.env` before running the server.
 
 ```sh
 cd server
@@ -67,3 +67,19 @@ curl -i 'http://127.0.0.1:3001/api/posts/demo-one-minute-reset/comments' \
 ```
 
 The limiter counts every POST attempt before parsing or validation and stores counts in memory per server process. Express currently uses the direct connection IP. Behind a reverse proxy, configure [Express trust proxy](https://expressjs.com/en/guide/behind-proxies/) to match the known proxy addresses or hops. Ensure the trusted edge replaces incoming forwarding headers before using the forwarded IP for limits.
+
+## Admin sign-in
+
+Set a random `JWT_SECRET` of at least 32 characters in `server/.env`. You can generate one with `openssl rand -hex 32`. Fill in all three `ADMIN_n_USERNAME` and `ADMIN_n_PASSWORD` pairs using the names in `server/.env.example`. Each username must be distinct and 3–30 characters after trimming. Use passwords with at least 12 characters and at most 72 UTF-8 bytes to avoid bcrypt truncation. [bcryptjs input rules](https://github.com/dcodeIO/bcrypt.js/#security-considerations)
+
+From `server/`, with MongoDB running:
+
+```sh
+npm ci
+npm run seed:admins
+npm run dev
+```
+
+Rerunning the seed skips existing usernames. Use `npm run seed:admins -- --update-passwords` to update the three configured passwords intentionally.
+
+With Vite running, open [http://localhost:5173/admin](http://localhost:5173/admin) directly. Try a wrong password, then sign in with one of the seeded accounts. Reload to check that the session persists, then log out and reload to confirm the login form returns. Five login attempts count toward the same 15-minute IP limit, including failed ones. Use local development mode for HTTP testing. Use HTTPS in production, where the session cookie is marked `Secure`.
