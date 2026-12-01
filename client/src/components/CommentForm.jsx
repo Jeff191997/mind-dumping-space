@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { submitComment } from '../api.js';
 import { Notice } from './PostCard.jsx';
 
-const fieldClass = 'w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm text-stone-900 focus-visible:outline-2 focus-visible:outline-amber-800';
+const fieldClass = 'min-h-11 w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-base text-stone-900 placeholder:text-stone-500 focus-visible:outline-2 focus-visible:outline-amber-800';
 const errors = {
   400: 'Check the name and message, then try again.',
   404: 'This post is no longer available for comments.',
@@ -85,7 +85,7 @@ export default function CommentForm({ path, onPosted }) {
       <button
         type="submit"
         disabled={sending}
-        className="rounded-full bg-stone-900 px-4 py-2 text-sm font-semibold text-white hover:bg-stone-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-800 disabled:cursor-wait disabled:opacity-60"
+        className="min-h-11 min-w-11 rounded-full bg-stone-900 px-4 py-2 text-sm font-semibold text-white hover:bg-stone-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-800 disabled:cursor-wait disabled:opacity-60"
       >
         {sending ? 'Posting…' : 'Post comment'}
       </button>

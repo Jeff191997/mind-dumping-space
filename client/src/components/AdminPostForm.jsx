@@ -3,8 +3,8 @@ import { categories } from '../site.js';
 import MarkdownContent from './MarkdownContent.jsx';
 import { Notice } from './PostCard.jsx';
 
-export const adminButton = 'rounded-full border border-stone-300 px-3 py-2 text-sm font-semibold hover:bg-stone-100 disabled:opacity-60';
-const inputClass = 'mt-1 w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm focus-visible:outline-2 focus-visible:outline-amber-800';
+export const adminButton = 'min-h-11 min-w-11 rounded-full border border-stone-300 px-3 py-2 text-sm font-semibold hover:bg-stone-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-800 disabled:opacity-60';
+const inputClass = 'mt-1 min-h-11 w-full min-w-0 rounded-lg border border-stone-300 bg-white px-3 py-2 text-base focus-visible:outline-2 focus-visible:outline-amber-800';
 
 export default function AdminPostForm({ post, busy, error, onCancel, onSave }) {
   const [fields, setFields] = useState({
@@ -33,7 +33,7 @@ export default function AdminPostForm({ post, busy, error, onCancel, onSave }) {
   return (
     <form onSubmit={submit} className="mt-6 rounded-xl border border-stone-200 bg-white/80 p-5 sm:p-6">
       <h3 className="font-serif text-2xl font-semibold">{post ? 'Edit post' : 'New post'}</h3>
-      <fieldset disabled={busy} className="mt-4 space-y-4">
+      <fieldset disabled={busy} className="mt-4 min-w-0 space-y-4">
         <label className="block text-sm font-semibold">
           Title
           <input name="title" required maxLength={150} value={fields.title} onChange={change} className={inputClass} />

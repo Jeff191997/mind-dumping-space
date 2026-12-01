@@ -3,7 +3,8 @@ import { useNavigate, useParams } from 'react-router';
 import { deleteComment, useApi } from '../api.js';
 import MarkdownContent from '../components/MarkdownContent.jsx';
 import CommentForm from '../components/CommentForm.jsx';
-import { Notice, PageTitle, PostMeta } from '../components/PostCard.jsx';
+import PageTitle, { DocumentTitle } from '../components/PageTitle.jsx';
+import { Notice, PostMeta } from '../components/PostCard.jsx';
 import { formatDate } from '../site.js';
 
 function getYouTubeId(value) {
@@ -64,7 +65,7 @@ function PostComments({ postPath }) {
   }
 
   return (
-    <section aria-labelledby="comments-title" className="mt-12 border-t border-stone-300 pt-7">
+    <section aria-labelledby="comments-title" className="mx-auto mt-12 w-full max-w-[64ch] border-t border-stone-300 pt-7">
       <h2 id="comments-title" className="font-serif text-3xl font-semibold">Comments</h2>
       <CommentForm path={path} onPosted={(comment) => setPosted((previous) => [...previous, comment])} />
       {deleteError && <Notice role="alert">{deleteError}</Notice>}
@@ -79,7 +80,7 @@ function PostComments({ postPath }) {
                 <p className="font-semibold wrap-anywhere whitespace-pre-wrap">{name || 'Anonymous'}</p>
                 <time dateTime={createdAt} className="text-sm text-stone-600">{formatDate(createdAt)}</time>
                 {admin && (
-                  <button type="button" className="text-sm font-semibold text-red-800 underline underline-offset-4 disabled:opacity-60" disabled={deleting} onClick={() => removeComment(id)}>
+                  <button type="button" className="inline-flex min-h-11 min-w-11 items-center rounded-md px-2 text-sm font-semibold text-red-800 underline underline-offset-4 hover:bg-red-50 focus-visible:outline-2 focus-visible:outline-red-800 disabled:opacity-60" disabled={deleting} onClick={() => removeComment(id)}>
                     Delete
                   </button>
                 )}
@@ -98,30 +99,42 @@ export default function Post() {
   const path = `/posts/${encodeURIComponent(slug)}`;
   const { loading, error, data: post } = useApi(path);
 
-  if (loading) return <Notice role="status">Loading post…</Notice>;
+  if (loading) return (
+    <>
+      <DocumentTitle>Post</DocumentTitle>
+      <Notice role="status">Loading post…</Notice>
+    </>
+  );
   if (error?.status === 404 || (!error && !post)) return <PageTitle>Post not found</PageTitle>;
-  if (error) return <Notice role="alert">Could not load this post. Try refreshing the page.</Notice>;
+  if (error) return (
+    <>
+      <DocumentTitle>Post unavailable</DocumentTitle>
+      <Notice role="alert">Could not load this post. Try refreshing the page.</Notice>
+    </>
+  );
 
   const videoId = getYouTubeId(post.videoUrl);
 
   return (
-    <div className="mx-auto max-w-3xl">
+    <div className="mx-auto max-w-6xl">
       <article>
-        <header className="mb-7 space-y-3">
+        <header className="mx-auto mb-7 max-w-4xl space-y-3 sm:mb-9">
           <PageTitle>{post.title}</PageTitle>
-          <PostMeta post={post} />
+          <PostMeta post={post} prominent />
         </header>
         {post.coverImageUrl && (
-          <img src={post.coverImageUrl} alt="" className="mb-7 max-h-96 w-full rounded-xl object-cover" />
+          <img src={post.coverImageUrl} alt="" className="mb-8 w-full max-w-full rounded-xl object-cover sm:max-h-[32rem]" />
         )}
-        {post.content?.trim() ? (
-          <MarkdownContent content={post.content} />
-        ) : <Notice>This post has no text content.</Notice>}
+        <div className="mx-auto w-full max-w-[64ch]">
+          {post.content?.trim() ? (
+            <MarkdownContent content={post.content} />
+          ) : <Notice>This post has no text content.</Notice>}
+        </div>
         {videoId && (
           <iframe
             src={`https://www.youtube-nocookie.com/embed/${videoId}`}
             title={`YouTube video for ${post.title}`}
-            className="mt-7 aspect-video w-full rounded-xl bg-stone-950"
+            className="mx-auto mt-8 block aspect-video min-h-[200px] w-full max-w-5xl rounded-xl bg-stone-950"
             loading="lazy"
             referrerPolicy="strict-origin-when-cross-origin"
             allow="encrypted-media; picture-in-picture; fullscreen"

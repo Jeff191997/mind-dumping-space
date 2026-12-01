@@ -83,12 +83,12 @@ export default function AdminDashboard({ onUnauthorized }) {
         <ul className="mt-5 grid gap-3">
           {list.map((post) => (
             <li key={post.id} className="flex flex-col gap-3 rounded-xl border border-stone-200 bg-white/80 p-4 sm:flex-row sm:items-center sm:justify-between">
-              <div>
+              <div className="min-w-0">
                 <h3 className="font-serif text-xl font-semibold wrap-anywhere">{post.title}</h3>
                 <div className="mt-1 flex flex-wrap items-center gap-2 text-sm text-stone-600">
                   <span>{post.category}</span>
                   <time dateTime={post.createdAt}>{formatDate(post.createdAt)}</time>
-                  <span className={`rounded-full px-2 py-0.5 text-xs font-medium capitalize ${statusClasses[post.status]}`}>{post.status}</span>
+                  <span className={`rounded-full px-2 py-0.5 text-sm font-medium capitalize ${statusClasses[post.status]}`}>{post.status}</span>
                 </div>
               </div>
               <div className="flex shrink-0 flex-wrap gap-2">

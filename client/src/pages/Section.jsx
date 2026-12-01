@@ -1,6 +1,7 @@
 import { useParams, useSearchParams } from 'react-router';
 import { useApi } from '../api.js';
-import { Notice, PageTitle, PostList } from '../components/PostCard.jsx';
+import PageTitle from '../components/PageTitle.jsx';
+import { Notice, PostList } from '../components/PostCard.jsx';
 import { categories } from '../site.js';
 
 function TagChip({ children, active, onClick }) {
@@ -9,7 +10,7 @@ function TagChip({ children, active, onClick }) {
       type="button"
       aria-pressed={active}
       onClick={onClick}
-      className="min-h-10 cursor-pointer rounded-full border border-stone-300 bg-white px-3.5 py-1.5 text-sm font-medium wrap-anywhere hover:border-amber-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-800 aria-pressed:border-stone-900 aria-pressed:bg-stone-900 aria-pressed:text-white"
+      className="min-h-11 min-w-11 cursor-pointer rounded-full border border-stone-300 bg-white px-3.5 py-1.5 text-sm font-medium wrap-anywhere hover:border-amber-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-800 aria-pressed:border-stone-900 aria-pressed:bg-stone-900 aria-pressed:text-white"
     >
       {children}
     </button>

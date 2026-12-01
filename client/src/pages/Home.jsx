@@ -1,5 +1,6 @@
 import { useApi } from '../api.js';
-import { PageTitle, PostList } from '../components/PostCard.jsx';
+import PageTitle from '../components/PageTitle.jsx';
+import { PostList } from '../components/PostCard.jsx';
 
 export default function Home() {
   const posts = useApi('/posts');

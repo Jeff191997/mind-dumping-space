@@ -1,10 +1,11 @@
 import { useCallback, useState } from 'react';
 import { loginAdmin, logoutAdmin, useApi } from '../api.js';
 import AdminDashboard from '../components/AdminDashboard.jsx';
-import { Notice, PageTitle } from '../components/PostCard.jsx';
+import PageTitle from '../components/PageTitle.jsx';
+import { Notice } from '../components/PostCard.jsx';
 
-const inputClass = 'w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm focus-visible:outline-2 focus-visible:outline-amber-800';
-const buttonClass = 'rounded-full bg-stone-900 px-4 py-2 text-sm font-semibold text-white hover:bg-stone-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-800 disabled:opacity-60';
+const inputClass = 'min-h-11 w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-base focus-visible:outline-2 focus-visible:outline-amber-800';
+const buttonClass = 'min-h-11 min-w-11 rounded-full bg-stone-900 px-4 py-2 text-sm font-semibold text-white hover:bg-stone-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-800 disabled:opacity-60';
 
 const loginErrors = {
   400: 'Enter a username and password.',
