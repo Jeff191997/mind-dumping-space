@@ -7,6 +7,8 @@ import PageTitle, { DocumentTitle } from '../components/PageTitle.jsx';
 import { Notice, PostMeta } from '../components/PostCard.jsx';
 import { formatDate } from '../site.js';
 
+const readingColumn = 'mx-auto w-full max-w-[64ch] text-left';
+
 function getYouTubeId(value) {
   if (!value) return null;
 
@@ -65,7 +67,7 @@ function PostComments({ postPath }) {
   }
 
   return (
-    <section aria-labelledby="comments-title" className="mx-auto mt-12 w-full max-w-[64ch] border-t border-stone-300 pt-7">
+    <section aria-labelledby="comments-title" className={`${readingColumn} mt-12 border-t border-stone-300 pt-7`}>
       <h2 id="comments-title" className="font-serif text-3xl font-semibold">Comments</h2>
       <CommentForm path={path} onPosted={(comment) => setPosted((previous) => [...previous, comment])} />
       {deleteError && <Notice role="alert">{deleteError}</Notice>}
@@ -73,7 +75,7 @@ function PostComments({ postPath }) {
       {comments.error && <Notice role="alert">Could not load comments. Try refreshing the page.</Notice>}
       {comments.data && visibleComments.length === 0 && <Notice>No comments yet.</Notice>}
       {visibleComments.length > 0 && (
-        <ul className="mt-4 divide-y divide-stone-200">
+        <ul className="mt-6 divide-y divide-stone-200 border-t border-stone-200">
           {visibleComments.map(({ id, name, message, createdAt }) => (
             <li key={id} className="py-4">
               <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
@@ -118,14 +120,14 @@ export default function Post() {
   return (
     <div className="mx-auto max-w-6xl">
       <article>
-        <header className="mx-auto mb-7 max-w-4xl space-y-3 sm:mb-9">
+        <header className={`${readingColumn} mb-7 space-y-3 sm:mb-9`}>
           <PageTitle>{post.title}</PageTitle>
           <PostMeta post={post} prominent />
         </header>
         {post.coverImageUrl && (
           <img src={post.coverImageUrl} alt="" className="mb-8 w-full max-w-full rounded-xl object-cover sm:max-h-[32rem]" />
         )}
-        <div className="mx-auto w-full max-w-[64ch]">
+        <div className={readingColumn}>
           {post.content?.trim() ? (
             <MarkdownContent content={post.content} />
           ) : <Notice>This post has no text content.</Notice>}

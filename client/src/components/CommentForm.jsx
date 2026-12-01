@@ -47,8 +47,8 @@ export default function CommentForm({ path, onPosted }) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="mt-5 space-y-4 rounded-xl border border-stone-200 bg-white/80 p-4 sm:p-6">
-      <p id="comment-guidelines" className="text-sm text-stone-600">Be kind. Comments may be removed.</p>
+    <form onSubmit={handleSubmit} className="mt-5 space-y-4 rounded-xl border border-stone-200 bg-white/80 p-4 text-left sm:p-6">
+      <p id="comment-guidelines" className="text-sm leading-relaxed text-stone-700">Be kind. Comments may be removed.</p>
       <div>
         <label htmlFor="comment-name" className="mb-1 block text-sm font-semibold">Name (optional)</label>
         <input

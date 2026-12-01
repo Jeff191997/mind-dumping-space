@@ -6,7 +6,7 @@ import Post from './pages/Post.jsx';
 import Section from './pages/Section.jsx';
 import { categories, categoryPath, siteName } from './site.js';
 
-const shell = 'mx-auto w-full max-w-[90rem] text-center px-4 sm:px-8 lg:px-12';
+const shell = 'mx-auto w-full max-w-[104rem] px-4 sm:px-6 lg:px-8';
 
 export default function App() {
   return (
@@ -49,7 +49,7 @@ export default function App() {
         </Routes>
       </main>
       <footer className="border-t border-stone-300 bg-stone-100">
-        <p className={`${shell} py-5 text-md text-stone-700`}>By Jeff@2026</p>
+        <p className={`${shell} py-5 text-sm text-stone-700`}>{siteName} © 2026</p>
       </footer>
     </div>
   );

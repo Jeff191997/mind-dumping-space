@@ -8,8 +8,8 @@ export function Notice({ children, role }) {
 export function PostMeta({ post, prominent = false }) {
   return (
     <>
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
-        <span className={prominent ? "font-serif text-2xl font-semibold text-amber-900 sm:text-3xl" : "font-semibold text-amber-900"}>{post.category}</span>
+      <div className={`flex gap-x-3 gap-y-1 text-sm ${prominent ? 'flex-col items-start' : 'flex-wrap items-center'}`}>
+        <span className={prominent ? 'font-serif text-3xl leading-tight font-semibold text-amber-900 sm:text-4xl' : 'font-semibold text-amber-900'}>{post.category}</span>
         <time dateTime={post.createdAt} className="text-stone-600">{formatDate(post.createdAt)}</time>
       </div>
       {post.tags.length > 0 && (
