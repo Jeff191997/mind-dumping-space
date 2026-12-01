@@ -8,9 +8,17 @@ A blog platform for publishing Markdown posts and hosting anonymous discussion.
 
 ## Screenshots
 
-| Home                        | Post                        | Admin Login                   | Admin Dashboard               |
-| --------------------------- | --------------------------- | ----------------------------- | ----------------------------- |
-| `docs/screenshots/home.png` | `docs/screenshots/post.png` | `docs/screenshots/admin1.png` | `docs/screenshots/admin2.png` |
+### Home
+![Home page](docs/screenshots/home.png)
+
+### Post
+![Post page with comments](docs/screenshots/post.png)
+
+### Admin login
+![Admin login](docs/screenshots/admin1.png)
+
+### Admin dashboard
+![Admin dashboard](docs/screenshots/admin2.png)
 
 ## Background
 
