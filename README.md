@@ -1,86 +1,90 @@
 # Mind Dumping Space
 
-Mind Dumping Space is a personal publishing app with public posts and anonymous discussion. Readers can browse by category or tag, and admins can draft, preview, publish, and moderate content from a private dashboard.
+A blog platform for publishing Markdown posts and hosting anonymous discussion.
 
-**Live demo** — Coming soon
+## Live demo
 
-**Screenshots** — Add Home, a post, and the admin dashboard here.
+[Open Mind Dumping Space](https://mind-dumping-space.onrender.com/). Hosted on a free tier, so the first load after idle time can take up to a minute.
+
+## Screenshots
+
+| Home | Post | Admin dashboard |
+| --- | --- | --- |
+| `docs/screenshots/home.png` | `docs/screenshots/post.png` | `docs/screenshots/admin.png` |
+
+## Background
+
+I rebuilt my first-year project, a lifestyle blog site, as a general blog platform.
 
 ## Features
 
-- A responsive post feed, category pages with shareable tag filters, and permanent post links.
-- Markdown articles with optional cover images and privacy-enhanced YouTube embeds.
-- Anonymous comments and admin moderation.
-- A dashboard to edit drafts, preview Markdown, and publish or unpublish posts.
+- **Visitors** can browse and filter published posts, read Markdown articles with optional covers and YouTube embeds, and leave anonymous comments.
+- **Admins** can create and edit posts, preview Markdown, publish or unpublish drafts, and delete posts or comments.
 
 ## Tech stack
 
-JavaScript, React, React Router, Tailwind CSS, and Vite on the frontend. Node.js, Express, MongoDB, and Mongoose on the backend. Express serves the built app and API from one origin in production.
+React with Vite, React Router, and Tailwind CSS. Node.js and Express with MongoDB and Mongoose. Hosted on Render with MongoDB Atlas.
+
+## Architecture
+
+The React client calls the Express API, which validates requests and reads or writes data through Mongoose models. In production, Express serves the built client and API from one origin.
+
+```text
+client/                 React app
+server/
+├── src/
+│   ├── routes/         API endpoints
+│   ├── controllers/    Request handling
+│   ├── middleware/     Admin authorization
+│   ├── models/         MongoDB schemas
+│   └── config/         Environment and database setup
+└── scripts/            Seed commands and model smoke test
+```
 
 ## Security highlights
 
-- An HS256 JWT in an eight-hour HttpOnly, SameSite=Strict cookie, with Secure enabled in production. Admin requests verify the token and look up the account.
-- Bcrypt password hashes with cost 12, generic login failures, and rate limits by IP for login and comments.
-- A honeypot for anonymous comments, validation and field whitelisting on writes, and plain-text comment rendering.
-- Markdown rendering with raw HTML disabled. Helmet restricts iframe sources to YouTube's privacy-enhanced origin and allows HTTPS cover images.
+- Bcrypt password hashing and an eight-hour JWT in an HttpOnly, SameSite=Strict cookie with Secure enabled in production. Every protected admin route confirms the account server-side.
+- Login and comment rate limits, a comment honeypot, allowlisted request fields, and input validation. MongoDB filters are built from validated values to prevent user input from supplying query operators.
+- Markdown rendering with raw HTML disabled, plain-text comments, strict YouTube URL validation, and Helmet security headers.
 
 ## Run locally
 
-Use Node.js 22.12 or newer, npm, and a running MongoDB instance. Create `server/.env` from [the example](server/.env.example), configure MongoDB, and set a random JWT secret of at least 32 characters. Fill in the admin credential pairs to seed accounts. Use passwords of at least 12 characters and at most 72 UTF-8 bytes.
+Use Node.js 22.12+, npm, and a running MongoDB instance. Configure `server/.env` for your database and use a JWT secret of at least 32 characters. [Environment template](server/.env.example)
+
+- **App** — `NODE_ENV`, `PORT`, `MONGODB_URI`, `JWT_SECRET`, `LOCAL_PROD_TEST`
+- **Admin seed** — `ADMIN_1_USERNAME`, `ADMIN_1_PASSWORD`, `ADMIN_2_USERNAME`, `ADMIN_2_PASSWORD`, `ADMIN_3_USERNAME`, `ADMIN_3_PASSWORD`
 
 From the repository root:
 
 ```sh
-npm ci --prefix server
 npm ci --prefix client
-npm --prefix server run seed:demo
-npm --prefix server run seed:admins
+npm ci --prefix server
+npm --prefix server run seed:admins  # Optional, for dashboard access
+npm --prefix server run dev         # Terminal 1
+npm --prefix client run dev         # Terminal 2
 ```
 
-Demo content and admin seeding are optional for starting the app. Run the two dev servers in separate terminals:
+Open `http://localhost:5173`. The dashboard is at `/admin`.
 
-```sh
-npm --prefix server run dev
-npm --prefix client run dev
-```
-
-Visit [http://localhost:5173](http://localhost:5173) for the blog or [http://localhost:5173/admin](http://localhost:5173/admin) to sign in. The default Vite proxy targets the API on port 3001.
-
-### Environment variables
-
-- `NODE_ENV`, `PORT`, `MONGODB_URI`, `JWT_SECRET`
-- `ADMIN_1_USERNAME`, `ADMIN_1_PASSWORD`
-- `ADMIN_2_USERNAME`, `ADMIN_2_PASSWORD`
-- `ADMIN_3_USERNAME`, `ADMIN_3_PASSWORD`
-- `LOCAL_PROD_TEST`
-
-### Production smoke test
-
-With your local MongoDB configuration in place, run from the repository root:
+For a local production-style test, build and serve the app from the repository root:
 
 ```sh
 NODE_ENV=production npm run build
 NODE_ENV=production LOCAL_PROD_TEST=true PORT=3002 npm start
 ```
 
-`LOCAL_PROD_TEST=true` omits the CSP `upgrade-insecure-requests` directive so the browser can fetch JavaScript and CSS over local HTTP. Use this flag for local production testing only. Leave it unset on Render so production keeps upgrading insecure requests.
+Open `http://localhost:3002` and check `/api/health`. Set `LOCAL_PROD_TEST` only for local HTTP testing. Never set it on Render or in any deployed environment.
 
-Open [http://localhost:3002](http://localhost:3002), then reload [a category](http://localhost:3002/category/Vent) and [the admin page](http://localhost:3002/admin) directly. To check covers and video, open a published post with an HTTPS cover image and a YouTube URL. With demo data, `/posts/demo-animation-notes` provides a video example.
+## Deployment
 
-```sh
-curl -i http://localhost:3002/api/health
-curl -i http://localhost:3002/api/does-not-exist
-```
+Use one Render Node Web Service from the repository root. Set the build command to `npm run build`, the start command to `npm start`, and the health check to `/api/health`. Configure `NODE_ENV`, `MONGODB_URI`, and `JWT_SECRET` in Render. [Render setup guide](https://render.com/docs/deploy-node-express-app)
 
-Expect HTTP 200 and `{"status":"ok"}` from health after the app connects to MongoDB at startup. The unknown API route returns a JSON 404. The health endpoint checks that the HTTP process is answering.
+## Known limitations and future work
 
-## Deploy to Render
+- One category and one tag filter at a time. Tags are free text, so spelling variants count separately.
+- Public lists show the latest 30 matching posts. Search and pagination are pending.
+- Videos are YouTube-only. Covers use external HTTPS URLs.
+- Anonymous comments have no editing or approval queue. Admin accounts are seeded from environment variables, with no signup or password reset.
+- Rate limits are stored in server memory. The model smoke test is the only automated test in the repository. Free-tier hosting can cause cold starts.
 
-1. Create a **Node Web Service** from the repository and leave the root directory at the repository root.
-2. Set the build command to `npm run build`, the start command to `npm start`, and the health check path to `/api/health`.
-3. Set `NODE_ENV` to production and provide `MONGODB_URI` and `JWT_SECRET` in Render's environment settings. The service listens on Render's `PORT` on all interfaces. Use the HTTPS service URL.
-4. Seed admins once from a trusted environment with access to the deployment database. Set the admin credential variables there and run `npm --prefix server run seed:admins`. The same command skips existing accounts. Use `-- --update-passwords` for an intentional password rotation.
-
-Production Express trusts one proxy hop so the login and comment limiters can use the client address forwarded by Render. Keep the service behind that proxy, with no public path around it, and verify the proxy supplies the nearest forwarded client IP. The limiter counts are per process. [Render web services](https://render.com/docs/web-services) · [Express proxy settings](https://expressjs.com/en/guide/behind-proxies/)
-
-Demo seed and reset commands are blocked in production unless you explicitly add `-- --force`. Use that flag only for an intentional demo deployment or reset.
+**Next steps** — Add API integration tests, search and pagination, and a shared rate-limit store.
