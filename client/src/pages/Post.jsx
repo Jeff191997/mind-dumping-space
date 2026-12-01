@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { useParams } from 'react-router';
-import Markdown from 'react-markdown';
-import { useApi } from '../api.js';
+import { useNavigate, useParams } from 'react-router';
+import { deleteComment, useApi } from '../api.js';
+import MarkdownContent from '../components/MarkdownContent.jsx';
 import CommentForm from '../components/CommentForm.jsx';
 import { Notice, PageTitle, PostMeta } from '../components/PostCard.jsx';
 import { formatDate } from '../site.js';
@@ -37,14 +37,37 @@ function PostComments({ postPath }) {
   const path = `${postPath}/comments`;
   const comments = useApi(path);
   const [posted, setPosted] = useState([]);
+  const [removed, setRemoved] = useState([]);
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState('');
+  const admin = useApi('/admin/me').data;
+  const navigate = useNavigate();
   const existing = comments.data ?? [];
   const existingIds = new Set(existing.map((comment) => comment.id));
-  const visibleComments = [...existing, ...posted.filter((comment) => !existingIds.has(comment.id))];
+  const visibleComments = [...existing, ...posted.filter((comment) => !existingIds.has(comment.id))]
+    .filter((comment) => !removed.includes(comment.id));
+
+  async function removeComment(id) {
+    if (deleting || !window.confirm('Delete this comment?')) return;
+    setDeleting(true);
+    setDeleteError('');
+    try {
+      await deleteComment(id);
+      setRemoved((previous) => [...previous, id]);
+    } catch (error) {
+      if (error.status === 401) navigate('/admin', { replace: true });
+      else if (error.status === 404) setRemoved((previous) => [...previous, id]);
+      else setDeleteError('Could not delete this comment. Try again.');
+    } finally {
+      setDeleting(false);
+    }
+  }
 
   return (
     <section aria-labelledby="comments-title" className="mt-12 border-t border-stone-300 pt-7">
       <h2 id="comments-title" className="font-serif text-3xl font-semibold">Comments</h2>
       <CommentForm path={path} onPosted={(comment) => setPosted((previous) => [...previous, comment])} />
+      {deleteError && <Notice role="alert">{deleteError}</Notice>}
       {comments.loading && <Notice role="status">Loading comments…</Notice>}
       {comments.error && <Notice role="alert">Could not load comments. Try refreshing the page.</Notice>}
       {comments.data && visibleComments.length === 0 && <Notice>No comments yet.</Notice>}
@@ -55,6 +78,11 @@ function PostComments({ postPath }) {
               <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
                 <p className="font-semibold wrap-anywhere whitespace-pre-wrap">{name || 'Anonymous'}</p>
                 <time dateTime={createdAt} className="text-sm text-stone-600">{formatDate(createdAt)}</time>
+                {admin && (
+                  <button type="button" className="text-sm font-semibold text-red-800 underline underline-offset-4 disabled:opacity-60" disabled={deleting} onClick={() => removeComment(id)}>
+                    Delete
+                  </button>
+                )}
               </div>
               <p className="mt-1 leading-relaxed wrap-anywhere whitespace-pre-wrap text-stone-700">{message}</p>
             </li>
@@ -87,9 +115,7 @@ export default function Post() {
           <img src={post.coverImageUrl} alt="" className="mb-7 max-h-96 w-full rounded-xl object-cover" />
         )}
         {post.content?.trim() ? (
-          <div className="prose prose-stone wrap-anywhere">
-            <Markdown skipHtml>{post.content}</Markdown>
-          </div>
+          <MarkdownContent content={post.content} />
         ) : <Notice>This post has no text content.</Notice>}
         {videoId && (
           <iframe

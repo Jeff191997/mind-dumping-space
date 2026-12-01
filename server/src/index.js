@@ -4,6 +4,7 @@ import helmet from 'helmet';
 import { connectDB } from './config/db.js';
 import { getJwtSecret } from './config/env.js';
 import adminAuthRoutes from './routes/adminAuthRoutes.js';
+import adminDashboardRoutes from './routes/adminDashboardRoutes.js';
 import publicRoutes from './routes/publicRoutes.js';
 
 const app = express();
@@ -21,7 +22,7 @@ app.get('/api/health', (_request, response) => {
   response.status(200).json({ status: 'ok' });
 });
 
-app.use('/api/admin', adminAuthRoutes);
+app.use('/api/admin', adminAuthRoutes, adminDashboardRoutes);
 app.use('/api', publicRoutes);
 app.use('/api', (_request, response) => {
   response.status(404).json({ error: 'API route not found.' });

@@ -143,5 +143,10 @@ export async function createComment(request, response) {
     name: trimmedName || `Anonymous ${nameAdjectives[randomInt(nameAdjectives.length)]} ${nameAnimals[randomInt(nameAnimals.length)]}`,
     message: trimmedMessage,
   });
+  // A post can be deleted while the public request is saving its comment.
+  if (!(await Post.exists({ _id: post._id }))) {
+    await Comment.deleteOne({ _id: comment._id });
+    return response.status(404).json({ error: 'Post not found.' });
+  }
   return response.status(201).json(commentResponse(comment));
 }

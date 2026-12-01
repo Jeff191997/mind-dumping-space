@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { loginAdmin, logoutAdmin, useApi } from '../api.js';
+import AdminDashboard from '../components/AdminDashboard.jsx';
 import { Notice, PageTitle } from '../components/PostCard.jsx';
 
 const inputClass = 'w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm focus-visible:outline-2 focus-visible:outline-amber-800';
@@ -19,6 +20,11 @@ export default function Admin() {
   const [pending, setPending] = useState(false);
   const [feedback, setFeedback] = useState('');
   const admin = session === undefined ? initialSession.data : session;
+
+  const expireSession = useCallback(() => {
+    setSession(null);
+    setFeedback('Your session expired. Sign in again.');
+  }, []);
 
   async function handleLogin(event) {
     event.preventDefault();
@@ -54,21 +60,23 @@ export default function Admin() {
   }
 
   return (
-    <div className="mx-auto max-w-lg">
+    <div className={admin ? "mx-auto max-w-4xl" : "mx-auto max-w-lg"}>
       <PageTitle>Admin</PageTitle>
       {session === undefined && initialSession.loading ? (
         <Notice role="status">Checking session…</Notice>
       ) : session === undefined && initialSession.error && initialSession.error.status !== 401 ? (
         <Notice role="alert">Could not check your session. Try refreshing the page.</Notice>
       ) : admin ? (
-        <div className="mt-6 space-y-4 rounded-xl border border-stone-200 bg-white/80 p-5 sm:p-6">
-          <p className="font-medium wrap-anywhere">Signed in as {admin.username}</p>
-          <button type="button" onClick={handleLogout} disabled={pending} className={buttonClass}>
-            {pending ? 'Signing out…' : 'Logout'}
-          </button>
-          <p className="text-sm text-stone-600">The dashboard will appear here.</p>
+        <>
+          <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-stone-200 bg-white/80 p-5 sm:p-6">
+            <p className="font-medium wrap-anywhere">Signed in as {admin.username}</p>
+            <button type="button" onClick={handleLogout} disabled={pending} className={buttonClass}>
+              {pending ? 'Signing out…' : 'Logout'}
+            </button>
+          </div>
           {feedback && <Notice role="alert">{feedback}</Notice>}
-        </div>
+          <AdminDashboard onUnauthorized={expireSession} />
+        </>
       ) : (
         <form onSubmit={handleLogin} className="mt-6 space-y-4 rounded-xl border border-stone-200 bg-white/80 p-5 sm:p-6">
           <div>

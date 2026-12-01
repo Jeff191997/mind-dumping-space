@@ -83,3 +83,9 @@ npm run dev
 Rerunning the seed skips existing usernames. Use `npm run seed:admins -- --update-passwords` to update the three configured passwords intentionally.
 
 With Vite running, open [http://localhost:5173/admin](http://localhost:5173/admin) directly. Try a wrong password, then sign in with one of the seeded accounts. Reload to check that the session persists, then log out and reload to confirm the login form returns. Five login attempts count toward the same 15-minute IP limit, including failed ones. Use local development mode for HTTP testing. Use HTTPS in production, where the session cookie is marked `Secure`.
+
+## Admin dashboard
+
+Sign in at `/admin`. Create a draft, edit it, try **Preview**, then publish it and open its public post URL. Unpublish it to check that the public URL returns to the not-found state. On a published post, sign in and use **Delete** beside a comment. The post list also offers a confirmed delete that removes the post and its comments.
+
+MongoDB replica sets and sharded clusters use a transaction for the post and its existing comments. Standalone MongoDB deletes comments first. If the second delete fails, the post can remain with its comments removed, so retrying can finish the deletion.

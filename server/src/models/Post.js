@@ -5,7 +5,7 @@ const youtubeHosts = ['youtube.com', 'www.youtube.com', 'm.youtube.com'];
 const youtubeEmbedHosts = ['youtube-nocookie.com', 'www.youtube-nocookie.com'];
 const videoIdPattern = /^[A-Za-z0-9_-]{11}$/;
 
-function isYouTubeVideo(value) {
+export function isYouTubeVideo(value) {
   if (value === '') return true;
 
   const url = URL.parse(value);
