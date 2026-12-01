@@ -123,15 +123,19 @@ async function resetDemo() {
 }
 
 const args = process.argv.slice(2);
-if (args.length > 1 || (args.length === 1 && args[0] !== '--reset')) {
-  console.error('Usage: npm run seed:demo -- [--reset]');
+const flags = new Set(args);
+if (flags.size !== args.length || args.some((arg) => arg !== '--reset' && arg !== '--force')) {
+  console.error('Usage: npm run seed:demo -- [--reset] [--force]');
+  process.exitCode = 1;
+} else if (process.env.NODE_ENV === 'production' && !flags.has('--force')) {
+  console.error('Demo data is blocked in production. Pass --force to seed or reset it explicitly.');
   process.exitCode = 1;
 } else {
   let connected = false;
   try {
     await connectDB();
     connected = true;
-    if (args[0] === '--reset') {
+    if (flags.has('--reset')) {
       await resetDemo();
     } else {
       await seedDemo();
